@@ -1,0 +1,418 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Color Palette */
+  --bg-base: #F7F8FA;
+  --bg-surface: #FFFFFF;
+  --bg-hover: #F3F4F6;
+  
+  --primary: #4F46E5;       /* Indigo 600 */
+  --primary-hover: #4338CA; /* Indigo 700 */
+  --primary-light: #EEF2FF; /* Indigo 50 */
+  
+  --text-main: #111827;
+  --text-muted: #6B7280;
+  --border: #E5E7EB;
+  
+  --danger: #EF4444;
+  --success: #10B981;
+  --warning: #F59E0B;
+
+  /* Geometry & Shadows */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  
+  /* Layout */
+  --sidebar-width: 260px;
+  --topbar-height: 70px;
+  
+  /* Animations */
+  --transition: all 0.2s ease-in-out;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-base);
+  color: var(--text-main);
+  overflow-x: hidden;
+}
+
+/* App Shell Layout */
+.app-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  padding-top: var(--topbar-height);
+  min-height: 100vh;
+  transition: var(--transition);
+}
+
+/* Base UI Elements */
+input, textarea {
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: var(--transition);
+}
+
+input:focus, textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+button {
+  font-family: inherit;
+  transition: var(--transition);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+/* Animations */
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+  100% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.bell-pulse {
+  animation: pulse-ring 2s infinite;
+}
+
+/* --- PHASE 2: DASHBOARD UTILITIES --- */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.project-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary);
+}
+
+.project-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: var(--primary);
+  opacity: 0;
+  transition: var(--transition);
+}
+
+.project-card:hover::before {
+  opacity: 1;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.4);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+.modal-content {
+  background: var(--bg-surface);
+  width: 100%;
+  max-width: 480px;
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.3s ease-out forwards;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #F3F4F6 25%, #E5E7EB 50%, #F3F4F6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); scale: 0.95; }
+  to { opacity: 1; transform: translateY(0); scale: 1; }
+}
+
+/* --- PHASE 3: KANBAN BOARD UTILITIES --- */
+.kanban-column {
+  background: var(--bg-hover);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  min-width: 340px;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.kanban-column.is-dragging-over {
+  background: var(--primary-light);
+  border: 1px dashed var(--primary);
+}
+
+.task-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  cursor: grab;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, outline 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.task-card:hover {
+  border-color: var(--primary);
+}
+
+.task-card:active {
+  cursor: grabbing;
+}
+
+.task-card.is-dragging {
+  box-shadow: var(--shadow-lg);
+  transform: rotate(2deg) scale(1.02);
+  z-index: 100;
+}
+
+.priority-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 12px;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+.priority-High { background: #FEE2E2; color: #DC2626; }
+.priority-Medium { background: #FEF3C7; color: #D97706; }
+.priority-Low { background: #D1FAE5; color: #059669; }
+
+@keyframes socketFlash {
+  0% { box-shadow: 0 0 0 0px rgba(79, 70, 229, 0.6); border-color: var(--primary); }
+  50% { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0); border-color: var(--primary); }
+  100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); border-color: var(--border); }
+}
+
+.flash-highlight {
+  animation: socketFlash 1.5s ease-out;
+}
+
+/* --- PHASE 4: SIDE PANEL & CHAT UTILITIES --- */
+
+.side-panel-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.4);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end; /* Aligns the panel to the right side */
+  z-index: 1000;
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+.side-panel-content {
+  background: var(--bg-surface);
+  width: 100%;
+  max-width: 500px;
+  height: 100vh;
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.1);
+  animation: slideInRight 0.3s ease-out forwards;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+/* Chat Bubble Styling */
+.chat-bubble {
+  background: var(--bg-base);
+  padding: 12px 16px;
+  border-radius: 0 12px 12px 12px;
+  border: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-main);
+  line-height: 1.5;
+  margin-top: 4px;
+}
+/* --- PHASE 4: SIDE PANEL & CHAT UTILITIES --- */
+
+.side-panel-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.4);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end; /* Aligns the panel to the right side */
+  z-index: 1000;
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+.side-panel-content {
+  background: var(--bg-surface);
+  width: 100%;
+  max-width: 500px;
+  height: 100vh;
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.1);
+  animation: slideInRight 0.3s ease-out forwards;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+/* Chat Bubble Styling */
+.chat-bubble {
+  background: var(--bg-base);
+  padding: 12px 16px;
+  border-radius: 0 12px 12px 12px;
+  border: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-main);
+  line-height: 1.5;
+  margin-top: 4px;
+}
+
+/* --- PHASE 5: DARK MODE --- */
+
+[data-theme='dark'] {
+  --bg-base: #0B0F19;       /* Very dark blue/gray */
+  --bg-surface: #111827;    /* Dark panel background */
+  --bg-hover: #1F2937;      /* Lighter hover state */
+  
+  --text-main: #F9FAFB;     /* Almost white text */
+  --text-muted: #9CA3AF;    /* Grayed out text */
+  --border: #374151;        /* Subtle dark borders */
+  
+  --primary: #6366F1;       /* Slightly brighter indigo for dark mode contrast */
+  --primary-hover: #4F46E5;
+  --primary-light: rgba(99, 102, 241, 0.15); /* Transparent tint instead of solid color */
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+}
+
+/* Smooth color transitions for the theme switch */
+body, aside, header, .project-card, .task-card, .kanban-column, .side-panel-content, input, textarea, .modal-content {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Fix text colors inside pills for Dark Mode */
+[data-theme='dark'] .priority-High { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; }
+[data-theme='dark'] .priority-Medium { background: rgba(245, 158, 11, 0.2); color: #FCD34D; }
+[data-theme='dark'] .priority-Low { background: rgba(16, 185, 129, 0.2); color: #6EE7B7; }
+
+/* --- PHASE 6: PREMIUM GLOBAL EFFECTS --- */
+
+/* 1. Buttery Smooth Buttons (The "Squish" Effect) */
+button {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+button:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+button:active {
+  transform: scale(0.96) !important; /* Gives a satisfying physical press feeling */
+}
+
+/* 2. Page Load Animation (Fade & Slide Up) */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Automatically animates every page when you click a link */
+#root > div {
+  animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 3. Input Focus Glow */
+input {
+  transition: all 0.2s ease !important;
+}
+input:focus {
+  outline: none !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px var(--primary-light) !important; /* Creates a glowing halo */
+}
+
+/* 4. Kanban Card "Hover Lift" */
+/* We use the drag library's hidden ID to target the cards without editing React */
+div[data-rbd-draggable-id] {
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+div[data-rbd-draggable-id]:hover {
+  transform: translateY(-4px) !important; /* Floats up slightly */
+  box-shadow: var(--shadow-md) !important; /* Casts a deeper shadow */
+  border-color: var(--primary) !important; /* Highlights the border */
+}
+
+/* 5. Dropdown Menu Pop-in */
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Automatically targets your Profile and Notification dropdowns */
+header div[style*="position: absolute"] {
+  animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: top right;
+}
